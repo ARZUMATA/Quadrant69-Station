@@ -59,7 +59,7 @@ SUBSYSTEM_DEF(ambience)
 
 ///Attempts to play an ambient sound to a mob, returning the cooldown in deciseconds
 /area/proc/play_ambience(mob/M, sound/override_sound, volume = 27)
-	var/sound/new_sound = override_sound || pick(ambientsounds)
+	var/sound/new_sound = override_sound || (istype(ambientsounds, /list) && ambientsounds.len ? pick(ambientsounds) : null)
 	var/pref_vol = M.client?.prefs?.get_sound_volume("ambience")
 	if(isnull(pref_vol))
 		pref_vol = volume
