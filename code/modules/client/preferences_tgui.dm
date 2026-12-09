@@ -125,6 +125,7 @@
 	.["runechat_show_icons"] = runechat_show_icons
 	.["runechat_preview_available"] = runechat_preview_available(user)
 	.["hud_button_flashes"] = hud_toggle_flash
+	.["tetris_storage"] = no_tetris_storage
 
 	// Chat toggles
 	.["chat_ooc"] = !!(chat_toggles & CHAT_OOC)
@@ -494,6 +495,13 @@
 				if("view_pixelshift")
 					view_pixelshift = !view_pixelshift
 					dirty_var = "view_pixelshift"
+				if("tetris_storage")
+					no_tetris_storage = !no_tetris_storage
+					dirty_var = "no_tetris_storage"
+					var/datum/component/storage/opened = user?.active_storage
+					if(opened)
+						opened.ui_hide(user)
+						opened.ui_show(user)
 			save_pref_var(dirty_var)
 			tgui_or_html_refresh(user)
 
