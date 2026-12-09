@@ -52,6 +52,7 @@ type GraphicsData = {
   lighting_quality: number;
   UI_style: string;
   mood_vignette: boolean;
+  tetris_storage: boolean;
 };
 
 const MULTIZ_DEPTH_OPTIONS = [
@@ -187,6 +188,7 @@ const GFX_TOGGLES: ToggleDef[] = [
   { key: 'tgui_lock', label: 'Блокировка окон TGUI', flag: 'tgui_lock', tooltip: 'Заблокировать возможность перемещать и изменять размер окон TGUI' },
   { key: 'hud_button_flashes', label: 'Мигание кнопок HUD', flag: 'hud_button_flashes', tooltip: 'Анимировать мигание кнопок в интерфейсе при переключении состояний' },
   { key: 'mood_vignette', label: 'Виньетка плохого настроения', flag: 'mood_vignette', tooltip: 'Показывать затемнение экрана при низком уровне настроения и рассудка (всегда работает при депрессии)' },
+  { key: 'tetris_storage', label: 'Компактная укладка сумок', flag: 'tetris_storage', tooltip: 'Рюкзаки и контейнеры плотно укладывают предметы по объёму. Выключите, чтобы вернуть обычную сетку' },
 ];
 
 const GroupBox = (props: { title: string; children: ReactNode }) => (
