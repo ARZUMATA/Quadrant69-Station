@@ -23,7 +23,9 @@
 	var/active = 0
 	var/locked = FALSE
 	var/drainratio = 1
+	/* // QUADRANT69 EDIT REMOVAL START - (Параметры выведены в конфиг config/sandstorm/balance.txt)
 	var/powerproduction_drain = 0.001
+	*/ // QUADRANT69 EDIT REMOVAL END
 
 	var/bitcoinproduction_drain = 0.15
 	var/bitcoinmining = FALSE
@@ -50,19 +52,47 @@
 	if(!loaded_tank)
 		return
 	if(!bitcoinmining)
+		/* // QUADRANT69 EDIT REMOVAL START - Rework for tritium drain as well
 		if(loaded_tank.air_contents.get_moles(GAS_PLASMA) < 0.0001)
+		*/ // QUADRANT69 EDIT REMOVAL END
+
+		// QUADRANT69 EDIT ADDITION START
+		var/plasma_moles = loaded_tank.air_contents.get_moles(GAS_PLASMA)
+		var/tritium_drain_rate = CONFIG_GET_NUMBER(rad_collector_tritium_drain_rate)
+		var/plasma_drain_rate = CONFIG_GET_NUMBER(rad_collector_plasma_drain_rate)
+
+		if(plasma_moles >= 0.0001)
+			var/gasdrained = min(plasma_drain_rate*drainratio, plasma_moles) // QUADRANT69 EDIT CHANGE - ORIGINAL: var/gasdrained = min(powerproduction_drain*drainratio, plasma_moles)
+			loaded_tank.air_contents.adjust_moles(GAS_PLASMA, -gasdrained)
+			loaded_tank.air_contents.adjust_moles(GAS_TRITIUM, gasdrained)
+		else if(CONFIG_GET_FLAG(rad_collector_burn_tritium_when_plasma_empty) && loaded_tank.air_contents.get_moles(GAS_TRITIUM) >= 0.0001) // QUADRANT69 EDIT CHANGE - ORIGINAL: else if(loaded_tank.air_contents.get_moles(GAS_TRITIUM) >= 0.0001)
+			// Плазма закончилась, но бак заправлен тритием: жжём тритий, чтобы
+			// коллектор не глох и не ронял питание станции (и не топила СМ)
+			// до замены бака.
+			var/gasdrained = min(tritium_drain_rate*drainratio, loaded_tank.air_contents.get_moles(GAS_TRITIUM)) // QUADRANT69 EDIT CHANGE - ORIGINAL: var/gasdrained = min(powerproduction_drain*drainratio, loaded_tank.air_contents.get_moles(GAS_TRITIUM))
+			loaded_tank.air_contents.adjust_moles(GAS_TRITIUM, -gasdrained)
+		else
+		// QUADRANT69 EDIT ADDITION END
 			investigate_log("<font color='red'>out of fuel</font>.", INVESTIGATE_SINGULO)
 			playsound(src, 'sound/machines/ding.ogg', 50, 1)
-			Radio.talk_into(src, "Недостаточно плазмы в [get_area(src)] [src], наружу извлекается \the [loaded_tank].", FREQ_ENGINEERING)
+			Radio.talk_into(src, "Недостаточно плазмы и трития в [get_area(src)] [src], наружу извлекается \the [loaded_tank].", FREQ_ENGINEERING) // QUADRANT69 EDIT CHANGE - ORIGINAL: Radio.talk_into(src, "Недостаточно плазмы в [get_area(src)] [src], наружу извлекается \the [loaded_tank].", FREQ_ENGINEERING)
 			eject()
+		/* // QUADRANT69 EDIT REMOVAL START - Rework for tritium drain as well
 		else
 			var/gasdrained = min(powerproduction_drain*drainratio,loaded_tank.air_contents.get_moles(GAS_PLASMA))
 			loaded_tank.air_contents.adjust_moles(GAS_PLASMA, -gasdrained)
 			loaded_tank.air_contents.adjust_moles(GAS_TRITIUM, gasdrained)
 
-			var/power_produced = RAD_COLLECTOR_OUTPUT
-			add_avail(power_produced)
-			stored_power-=power_produced
+		var/power_produced = RAD_COLLECTOR_OUTPUT
+		add_avail(power_produced)
+		stored_power-=power_produced
+		*/ // QUADRANT69 EDIT REMOVAL END
+
+		// QUADRANT69 EDIT ADDITION START
+		var/power_produced = RAD_COLLECTOR_OUTPUT
+		add_avail(power_produced)
+		stored_power-=power_produced
+		// QUADRANT69 EDIT ADDITION END
 	else if(is_station_level(z) && SSresearch.science_tech)
 		if(!loaded_tank.air_contents.get_moles(GAS_TRITIUM) || !loaded_tank.air_contents.get_moles(GAS_O2))
 			playsound(src, 'sound/machines/ding.ogg', 50, 1)

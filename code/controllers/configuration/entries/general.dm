@@ -488,3 +488,54 @@
 /datum/config_entry/number/auto_lag_switch_pop
 	default = 0
 	min_val = 0
+
+// QUADRANT69 EDIT ADDITION START
+
+// SUPERMATTER CRYSTAL CONFIGURATION
+
+/** Должен ли спящий кристалл суперматерии полностью оставаться инертным до первого взаимодействия?
+ * При TRUE (по умолчанию) кристалл не обрабатывает атмос, не генерирует газ и не копит
+ * мощность/урон, пока не активирован через попадание луча эмиттера, извлечение скальпелем
+ * или поглощение предмета.
+ * FALSE возвращает ванильное поведение: СМ начинает обработку сразу при спавне.
+ */
+/datum/config_entry/flag/supermatter_dormant_until_powered
+	default = TRUE
+
+/** Минимальный урон в тик для активированных кристаллов в космосе.
+ * Используется как нижняя граница в формуле (code/modules/power/supermatter/supermatter.dm)
+ * Выше значение = быстрее деградация в космосе после активации.
+ */
+/datum/config_entry/number/supermatter_vacuum_damage_rate
+	default = 0.1
+	integer = FALSE
+	min_val = 0
+
+// RADIATION COLLECTOR CONFIGURATION
+
+/** Какую скорость конверсии плазмы в тритий должен использовать радиационный коллектор?
+ * Значение молей в тик, конвертируемых из плазмы в тритий в режиме энергии.
+ * Выше значения = быстрее трансмутация, ниже = медленнее.
+ */
+/datum/config_entry/number/rad_collector_plasma_drain_rate
+	default = 0.001
+	integer = FALSE
+	min_val = 0.0001
+
+/** Когда плазма закончилась, но в баке есть тритий — жечь ли тритий для питания?
+ * При TRUE (по умолчанию) коллектор продолжает работать на запасённом тритии до полного опустошения,
+ * предотвращая обесточивание станции и дилам СМ из-за потери питания во время замены бака.
+ * FALSE возвращает ванильное поведение: немедленное извлечение бака при исчерпании плазмы.
+ */
+/datum/config_entry/flag/rad_collector_burn_tritium_when_plasma_empty
+	default = TRUE
+
+/** Сколько трития должно сжигаться в тик в резервном режиме (когда плазма пуста)?
+ * Та же скорость, что и для плазмы, для согласованности. Применяется только если флаг выше равен TRUE.
+ */
+/datum/config_entry/number/rad_collector_tritium_drain_rate
+	default = 0.001
+	integer = FALSE
+	min_val = 0.0001
+
+// QUADRANT69 EDIT ADDITION END

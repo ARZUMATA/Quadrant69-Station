@@ -441,6 +441,13 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 /obj/machinery/power/supermatter_crystal/process_atmos()
 	if(!processes) //Just fuck me up bro
 		return
+	// QUADRANT69 EDIT ADDITION START
+	// Конфигурируемый спящий режим: если включён, СМ полностью инертер до первого взаимодействия.
+	// Активация через попадание луча эмиттера, извлечение скальпелем или поглощение предмета
+	// выставляет has_been_powered = TRUE и включает полный цикл обработки.
+	// QUADRANT69 EDIT ADDITION END
+	if(CONFIG_GET_FLAG(supermatter_dormant_until_powered) && !has_been_powered) // QUADRANT69 EDIT CHANGE - ORIGINAL: if(!has_been_powered)
+		return
 	var/turf/T = loc
 
 	if(isnull(T))// We have a null turf...something is wrong, stop processing this entity.
@@ -496,8 +503,21 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 	*********/
 
 	if(!removed || !removed.total_moles() || isspaceturf(T)) //we're in space or there is no gas to process
-		if(takes_damage)
-			damage += max((power / 1000) * DAMAGE_INCREASE_MULTIPLIER, 0.1) // always does at least some damage
+		// QUADRANT69 EDIT ADDITION START
+		// Незапускавшийся кристалл сам по себе не деградирует и остаётся спящим; фоновое разрушение
+		// включается только после первого запуска, когда разгерметизированное ядро обязано разрушаться.
+		// Минимальный урон в тик для активированных кристаллов в космосе. Используется как нижняя граница в формуле.
+		var/vacuum_damage_mult = CONFIG_GET_NUMBER(supermatter_vacuum_damage_rate)
+		// QUADRANT69 EDIT ADDITION END
+
+		/* // QUADRANT69 EDIT REMOVAL START - Adds conditional
+			if(takes_damage)
+				damage += max((power / 1000) * DAMAGE_INCREASE_MULTIPLIER, 0.1) // always does at least some damage
+		*/ // QUADRANT69 EDIT REMOVAL
+		// QUADRANT69 EDIT ADDITION START - Adds conditional
+		if(takes_damage && has_been_powered)
+			damage += max((power / 1000) * DAMAGE_INCREASE_MULTIPLIER, vacuum_damage_mult) // всегда наносит хотя бы немного урона
+		// QUADRANT69 EDIT ADDITION END
 		combined_gas = max(0, combined_gas - 0.5)		// Slowly wear off.
 		for(var/gasID in gas_comp)
 			gas_comp[gasID] = max(0, gas_comp[gasID] - 0.05)		//slowly ramp down
@@ -1005,6 +1025,12 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 				to_chat(user, "<span class='danger'>You extract a sliver from \the [src]. \The [src] begins to react violently!</span>")
 				new /obj/item/nuke_core/supermatter_sliver(drop_location())
 				matter_power += 800
+				// QUADRANT69 EDIT ADDITION START
+				if(!has_been_powered)
+					investigate_log("has been powered for the first time.", INVESTIGATE_SUPERMATTER)
+					message_admins("[src] has been powered for the first time [ADMIN_JMP(src)].")
+					has_been_powered = TRUE
+				// QUADRANT69 EDIT ADDITION END
 				scalpel.usesLeft--
 				if (!scalpel.usesLeft)
 					to_chat(user, "<span class='notice'>A tiny piece of \the [W] falls off, rendering it useless!</span>")
@@ -1097,7 +1123,12 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 		qdel(AM)
 	if(!iseffect(AM) && power_changes)
 		matter_power += 200
-
+		// QUADRANT69 EDIT ADDITION START
+		if(!has_been_powered)
+			investigate_log("has been powered for the first time.", INVESTIGATE_SUPERMATTER)
+			message_admins("[src] has been powered for the first time [ADMIN_JMP(src)].")
+			has_been_powered = TRUE
+		// QUADRANT69 EDIT ADDITION END
 	//Some poor sod got eaten, go ahead and irradiate people nearby.
 	radiation_pulse(src, 3000, 2, TRUE)
 	for(var/mob/living/L in range(10))
