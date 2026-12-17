@@ -58,7 +58,7 @@ jobs:
       - name: "Compile"
         if: steps.value_holder.outputs.ACTIONS_ENABLED
         run: |
-          python tools/ss13_genchangelog.py html/changelogs
+          python tools/ss13_genchangelog.py html/changelogs_quadrant69
 
       # Use the same changelog App as Make changelogs to run PR checks automatically.
       - name: "Create changelog App token"
