@@ -41,6 +41,12 @@ if not pr_list.totalCount:
 
 pr = pr_list[0]
 
+# Генерируем changelog только для PR, открытых в этом репозитории.
+# Иначе fast-forward/cherry-pick из upstream притащит их текст и автора.
+if pr.head.repo.full_name != os.getenv("GITHUB_REPOSITORY"):
+    print(f"PR #{pr.number} from {pr.head.repo.full_name}, skipping changelog generation")
+    exit(0)
+
 pr_body = pr.body
 pr_number = pr.number
 pr_author = pr.user.login
@@ -78,7 +84,8 @@ if write_cl['changes']:
         content = cl_contents.getvalue()
 
     # Keep master protected: add generated entries on a branch for review.
-    changelog_path = f"html/changelogs/AutoChangeLog-pr-{pr_number}.yml"
+    # changelog_path = f"html/changelogs/AutoChangeLog-pr-{pr_number}.yml"
+    changelog_path = f"html/changelogs_quadrant69/AutoChangeLog-pr-{pr_number}.yml"
     try:
         repo.get_contents(changelog_path, ref="master")
         print(f"Changelog for PR #{pr_number} already exists on master.")
