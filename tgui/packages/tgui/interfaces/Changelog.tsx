@@ -32,9 +32,19 @@ import {
 
 type ChangelogData = {
   dates: string[];
+  q69_dates?: string[]; // QUADRANT69 EDIT ADDITION
   last_seen: string;
   testmerges?: unknown;
 };
+
+// QUADRANT69 EDIT ADDITION START
+type Source = 'upstream' | 'q69';
+
+const SOURCES: { id: Source; label: string }[] = [
+  { id: 'q69', label: 'Quadrant69' },
+  { id: 'upstream', label: 'Upstream' },
+];
+// QUADRANT69 EDIT ADDITION END
 
 type View = 'feed' | 'about' | 'testmerge';
 
@@ -46,7 +56,11 @@ type MonthState = { month?: string } & (
 
 const MAX_ATTEMPTS = 6;
 
-/** Разобранные месяцы за жизнь окна: повторный выбор месяца не гоняет ассет заново. */
+/** Разобранные месяцы за жизнь окна: повторный выбор месяца не гоняет ассет заново.
+ * // QUADRANT69 EDIT ADDITION START
+ * Ключ - источник и месяц: у двух архивов могут совпадать имена месяцев.
+ * // QUADRANT69 EDIT ADDITION END
+ */
 const monthCache = new Map<string, DayBlock[]>();
 
 export const resetChangelogCache = () => monthCache.clear();
@@ -55,7 +69,8 @@ export const resetChangelogCache = () => monthCache.clear();
  * Месяц архива. Ассет приходит асинхронно после act('get_month'), поэтому первые
  * запросы могут вернуть "Cannot find" - тогда повтор с нарастающей паузой.
  */
-const useMonth = (month: string | undefined, reloadKey: number): MonthState => {
+// QUADRANT69 EDIT CHANGE - ORIGINAL: const useMonth = (month: string | undefined, reloadKey: number): MonthState => {
+const useMonth = (month: string | undefined, source: Source, reloadKey: number): MonthState => {
   const { act } = useBackend<ChangelogData>();
   const [state, setState] = useState<MonthState>({ month, status: 'loading' });
 
@@ -64,7 +79,11 @@ const useMonth = (month: string | undefined, reloadKey: number): MonthState => {
       setState({ month, status: 'error' });
       return;
     }
-    const cached = monthCache.get(month);
+    // QUADRANT69 EDIT ADDITION START - ключ кэша теперь источник + месяц
+    const cacheKey = `${source}:${month}`;
+    // QUADRANT69 EDIT CHANGE - ORIGINAL: const cached = monthCache.get(month);
+    const cached = monthCache.get(cacheKey);
+    // QUADRANT69 EDIT ADDITION END
     if (cached) {
       setState({ month, status: 'ready', days: cached });
       return;
@@ -72,7 +91,8 @@ const useMonth = (month: string | undefined, reloadKey: number): MonthState => {
     setState({ month, status: 'loading' });
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    act('get_month', { date: month });
+    // QUADRANT69 EDIT CHANGE - ORIGINAL: act('get_month', { date: month });
+    act('get_month', { date: month, source });
 
     const attempt = (number: number) => {
       const retry = () => {
@@ -85,7 +105,8 @@ const useMonth = (month: string | undefined, reloadKey: number): MonthState => {
         }
         timer = setTimeout(() => attempt(number + 1), 50 + number * 100);
       };
-      fetch(resolveAsset(`${month}.yml`))
+      // QUADRANT69 EDIT CHANGE - ORIGINAL: fetch(resolveAsset(`${month}.yml`))
+      fetch(resolveAsset(source === 'q69' ? `q69-${month}.yml` : `${month}.yml`))
         .then((response) => response.text())
         .then((text) => {
           if (cancelled) {
@@ -96,7 +117,8 @@ const useMonth = (month: string | undefined, reloadKey: number): MonthState => {
             return;
           }
           const days = parseMonth(yaml.load(text, { schema: yaml.CORE_SCHEMA }));
-          monthCache.set(month, days);
+          // QUADRANT69 EDIT CHANGE - ORIGINAL: monthCache.set(month, days);
+          monthCache.set(cacheKey, days);
           setState({ month, status: 'ready', days });
         })
         .catch(retry);
@@ -109,7 +131,7 @@ const useMonth = (month: string | undefined, reloadKey: number): MonthState => {
         clearTimeout(timer);
       }
     };
-  }, [month, reloadKey]);
+  }, [month, source, reloadKey]); // QUADRANT69 EDIT CHANGE - ORIGINAL: }, [month, reloadKey]);
 
   // Первый рендер после смены месяца ещё держит состояние прошлого: его не отдаём.
   return state.month === month ? state : { month, status: 'loading' };
@@ -117,10 +139,20 @@ const useMonth = (month: string | undefined, reloadKey: number): MonthState => {
 
 export const Changelog = () => {
   const { data } = useBackend<ChangelogData>();
-  const dates = data.dates || [];
+  /* // QUADRANT69 EDIT REMOVAL START - делим месяцы на два источника
+	const dates = data.dates || [];
+  */ // QUADRANT69 EDIT REMOVAL END
+  // QUADRANT69 EDIT ADDITION START
+  const upstreamDates = data.dates || [];
+  const q69Dates = data.q69_dates || [];
+  // QUADRANT69 EDIT ADDITION END
   const lastSeen = data.last_seen || '';
   const testMerges = useMemo(() => normalizeTestMerges(data.testmerges), [data.testmerges]);
 
+  // QUADRANT69 EDIT ADDITION START - состояние выбранного источника чейнджлога
+  const [source, setSource] = useState<Source>('upstream');
+  const dates = source === 'q69' ? q69Dates : upstreamDates;
+  // QUADRANT69 EDIT ADDITION END
   const [month, setMonth] = useState(dates[0]);
   const [reloadKey, setReloadKey] = useState(0);
   const [query, setQuery] = useState('');
@@ -130,14 +162,17 @@ export const Changelog = () => {
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [newByMonth, setNewByMonth] = useState<Record<string, number>>({});
 
-  const monthState = useMonth(month, reloadKey);
+  // QUADRANT69 EDIT CHANGE - ORIGINAL: const monthState = useMonth(month, reloadKey);
+  const monthState = useMonth(month, source, reloadKey);
   const days = monthState.status === 'ready' ? monthState.days : [];
 
   useEffect(() => {
-    if (monthState.status === 'ready' && month && newByMonth[month] === undefined) {
-      setNewByMonth((counts) => ({ ...counts, [month]: countNew(monthState.days, lastSeen) }));
+    // QUADRANT69 EDIT CHANGE - ORIGINAL: if (monthState.status === 'ready' && month && newByMonth[month] === undefined) {
+    if (monthState.status === 'ready' && month && newByMonth[`${source}:${month}`] === undefined) {
+      // QUADRANT69 EDIT CHANGE - ORIGINAL: setNewByMonth((counts) => ({ ...counts, [month]: countNew(monthState.days, lastSeen) }));
+      setNewByMonth((counts) => ({ ...counts, [`${source}:${month}`]: countNew(monthState.days, lastSeen) }));
     }
-  }, [monthState, month]);
+  }, [monthState, month, source]); // QUADRANT69 EDIT CHANGE - ORIGINAL: }, [monthState, month]);
 
   const filters = { query, categories, onlyNew, lastSeen };
   const base = useMemo(() => filterBase(days, filters), [days, query, onlyNew, lastSeen]);
@@ -150,6 +185,16 @@ export const Changelog = () => {
     setView('feed');
     setMonth(next);
   };
+  // QUADRANT69 EDIT ADDITION START - переключение источника сбрасывает месяц на самый свежий
+  const selectSource = (next: Source) => {
+    if (next === source) {
+      return;
+    }
+    setSource(next);
+    setView('feed');
+    setMonth((next === 'q69' ? q69Dates : upstreamDates)[0]);
+  };
+  // QUADRANT69 EDIT ADDITION END
   const toggleCategory = (id: string) =>
     setCategories((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
   const resetFilters = () => {
@@ -164,7 +209,8 @@ export const Changelog = () => {
         <Stack fill>
           {archiveOpen && (
             <Stack.Item width="190px">
-              <Sidebar dates={dates} month={month} lastSeen={lastSeen} newByMonth={newByMonth} onSelect={selectMonth} />
+              {/* QUADRANT69 EDIT CHANGE - ORIGINAL: <Sidebar dates={dates} month={month} lastSeen={lastSeen} newByMonth={newByMonth} onSelect={selectMonth} /> */}
+              <Sidebar dates={dates} month={month} lastSeen={lastSeen} newByMonth={newByMonth} sourceKey={`${source}:`} onSelect={selectMonth} />
             </Stack.Item>
           )}
           <Stack.Item grow basis={0}>
@@ -177,6 +223,19 @@ export const Changelog = () => {
                 <Stack.Item>
                   <Section className="Changelog__toolbar">
                     <Stack align="center">
+                      {/* QUADRANT69 EDIT ADDITION START - кнопки выбора источника */}
+                      {SOURCES.map((entry) => (
+                        <Stack.Item key={entry.id}>
+                          <Button
+                            selected={source === entry.id}
+                            tooltip={entry.id === 'q69' ? 'Чейнджлог Quadrant69' : 'Чейнджлог upstream-репозитория'}
+                            onClick={() => selectSource(entry.id)}
+                          >
+                            {entry.label}
+                          </Button>
+                        </Stack.Item>
+                      ))}
+                      {/* QUADRANT69 EDIT ADDITION END */}
                       <Stack.Item>
                         <Button
                           icon="folder-tree"
@@ -317,11 +376,16 @@ type SidebarProps = {
   month: string | undefined;
   lastSeen: string;
   newByMonth: Record<string, number>;
+  // QUADRANT69 EDIT ADDITION START - ключ месяца теперь содержит источник
+  /** Префикс ключа месяца в newByMonth ("upstream:" или "q69:"). */
+  sourceKey: string;
+  // QUADRANT69 EDIT ADDITION END
   onSelect: (month: string) => void;
 };
 
 const Sidebar = (props: SidebarProps) => {
-  const { dates, month, lastSeen, newByMonth, onSelect } = props;
+  // QUADRANT69 EDIT CHANGE - ORIGINAL: const { dates, month, lastSeen, newByMonth, onSelect } = props;
+  const { dates, month, lastSeen, newByMonth, sourceKey, onSelect } = props;
   const years = useMemo(() => groupByYear(dates), [dates]);
   const selectedYear = month?.split('-')[0];
   const [openYears, setOpenYears] = useState<string[]>(selectedYear ? [selectedYear] : []);
@@ -361,7 +425,8 @@ const Sidebar = (props: SidebarProps) => {
                   onClick={() => onSelect(value)}
                 >
                   {monthName(value)}
-                  {monthHasNew(value, lastSeen, newByMonth[value]) && (
+                  {/* QUADRANT69 EDIT CHANGE - ORIGINAL: {monthHasNew(value, lastSeen, newByMonth[value]) && ( */}
+                  {monthHasNew(value, lastSeen, newByMonth[`${sourceKey}${value}`]) && (
                     <span className="Changelog__dot" title="Есть новое" />
                   )}
                 </Button>

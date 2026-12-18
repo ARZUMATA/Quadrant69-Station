@@ -54,7 +54,7 @@ beforeEach(() => {
 
 test('открывается на свежем месяце: просит ассет, показывает дни свежими первыми', async () => {
   const ui = setup({ dates: ['2026-10', '2026-09'], last_seen: '' }, { '2026-10.yml': [october] });
-  expect(monthCalls(ui.topic)).toEqual([{ date: '2026-10' }]);
+  expect(monthCalls(ui.topic)).toEqual([{ date: '2026-10', source: 'upstream' }]); // QUADRANT69 EDIT CHANGE - ORIGINAL: expect(monthCalls(ui.topic)).toEqual([{ date: '2026-10' }]);
   await ui.findByText('Ёлка стала зеленее');
   const text = ui.container.textContent || '';
   expect(text.indexOf('15 октября 2026')).toBeLessThan(text.indexOf('1 октября 2026'));
@@ -80,7 +80,7 @@ test('если ассет так и не пришёл - ошибка и «Пов
   expect(ui.getByText('Не удалось загрузить месяц.')).toBeTruthy();
   expect(ui.fetchMock).toHaveBeenCalledTimes(6);
   fireEvent.click(ui.getByText('Повторить'));
-  expect(monthCalls(ui.topic)).toEqual([{ date: '2026-10' }, { date: '2026-10' }]);
+  expect(monthCalls(ui.topic)).toEqual([{ date: '2026-10', source: 'upstream' }, { date: '2026-10', source: 'upstream' }]); // QUADRANT69 EDIT CHANGE - ORIGINAL: expect(monthCalls(ui.topic)).toEqual([{ date: '2026-10' }, { date: '2026-10' }]);
 });
 
 test('записи свежее прошлого просмотра помечены, «Новое» оставляет только их', async () => {
@@ -120,7 +120,7 @@ test('стрелка и боковая колонка переключают м�
   expect(ui.queryByText('Архив')).toBeNull();
   fireEvent.click(ui.container.querySelector('.fa-chevron-right')!.closest('.Button')!);
   await ui.findByText('Сентябрьский баланс');
-  expect(monthCalls(ui.topic)).toEqual([{ date: '2026-10' }, { date: '2026-09' }]);
+  expect(monthCalls(ui.topic)).toEqual([{ date: '2026-10', source: 'upstream' }, { date: '2026-09', source: 'upstream' }]); // QUADRANT69 EDIT CHANGE - ORIGINAL: expect(monthCalls(ui.topic)).toEqual([{ date: '2026-10' }, { date: '2026-09' }]);
 
   fireEvent.click(ui.container.querySelector('.fa-folder-tree')!.closest('.Button')!);
   expect(ui.getByText('Архив')).toBeTruthy();
@@ -254,3 +254,33 @@ test('поиск по #номеру оставляет записи одного
   expect(ui.getByText('Исправлено удержание жертв')).toBeTruthy();
   expect(ui.queryByText('Ёлка стала зеленее')).toBeNull();
 });
+
+// QUADRANT69 EDIT ADDITION START
+const q69october = `2026-10-05:
+  Q69Author:
+  - rscadd: Запись из Quadrant69
+`;
+
+test('кнопка Quadrant69 переключает источник и свой список месяцев', async () => {
+  const ui = setup(
+    { dates: ['2026-10'], q69_dates: ['2026-10', '2026-08'], last_seen: '' },
+    { '2026-10.yml': [october], 'q69-2026-10.yml': [q69october] },
+  );
+  await ui.findByText('Ёлка стала зеленее');
+  fireEvent.click(ui.getByText('Quadrant69'));
+  await ui.findByText('Запись из Quadrant69');
+  expect(monthCalls(ui.topic)).toEqual([{ date: '2026-10', source: 'upstream' }, { date: '2026-10', source: 'q69' }]);
+  expect(ui.fetchMock).toHaveBeenCalledWith(expect.stringContaining('q69-2026-10.yml'));
+
+  fireEvent.click(ui.container.querySelector('.fa-folder-tree')!.closest('.Button')!);
+  expect(ui.getByText('Август')).toBeTruthy();
+  fireEvent.click(ui.getByText('Август'));
+  await waitFor(() => expect(monthCalls(ui.topic)).toHaveLength(3));
+  expect(monthCalls(ui.topic)[2]).toEqual({ date: '2026-08', source: 'q69' });
+
+  fireEvent.click(ui.getByText('Upstream'));
+  await ui.findByText('Ёлка стала зеленее');
+  expect(monthCalls(ui.topic)).toHaveLength(3);
+});
+
+// QUADRANT69 EDIT ADDITION END

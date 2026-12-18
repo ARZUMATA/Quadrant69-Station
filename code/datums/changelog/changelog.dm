@@ -1,10 +1,17 @@
 #define CHANGELOG_ARCHIVE_DIR "html/changelogs/archive/"
+// QUADRANT69 EDIT ADDITION START
+#define CHANGELOG_Q69_ARCHIVE_DIR "html/changelogs_quadrant69/archive/"
+// QUADRANT69 EDIT ADDITION END
 
 /datum/changelog
 	var/static/list/changelog_items = list()
 	var/archive_dir
 	/// Месяцы архива ("YYYY-MM"), свежие первыми. Это же белый список для get_month.
 	var/list/dates
+	// QUADRANT69 EDIT ADDITION START
+	/// Месяцы архива Quadrant69; отдельный источник с собственным списком месяцев.
+	var/list/q69_dates
+	// QUADRANT69 EDIT ADDITION END
 	/// ckey -> дата последней записи, которую игрок видел ДО текущего открытия окна.
 	var/list/last_seen_by_ckey = list()
 
@@ -12,6 +19,9 @@
 	. = ..()
 	src.archive_dir = archive_dir
 	dates = changelog_archive_months(archive_dir)
+	// QUADRANT69 EDIT ADDITION START
+	q69_dates = changelog_archive_months(CHANGELOG_Q69_ARCHIVE_DIR)
+	// QUADRANT69 EDIT ADDITION END
 
 /datum/changelog/ui_state()
 	return GLOB.always_state
@@ -29,10 +39,11 @@
 	if(.)
 		return
 	if(action == "get_month")
-		var/datum/asset/changelog_item/changelog_item = get_month_asset(params["date"])
+		var/datum/asset/changelog_item/changelog_item = get_month_asset(params["date"], params["source"])// QUADRANT69 EDIT CHANGE - ORIGINAL: var/datum/asset/changelog_item/changelog_item = get_month_asset(params["date"])
 		if(changelog_item)
 			return ui.send_asset(changelog_item)
 
+/* // QUADRANT69 EDIT REMOVAL START - (Заменяем функцию целиком)
 /// Ассет месяца архива; null для всего, чего нет в списке месяцев.
 /datum/changelog/proc/get_month_asset(date)
 	if(!istext(date) || !(date in dates))
@@ -42,10 +53,28 @@
 		changelog_item = new /datum/asset/changelog_item(date, archive_dir)
 		changelog_items["[archive_dir][date]"] = changelog_item
 	return changelog_item
+*/ // QUADRANT69 EDIT REMOVAL END
+
+// QUADRANT69 EDIT ADDITION START
+/// Ассет месяца архива; null для всего, чего нет в списке месяцев выбранного источника.
+/datum/changelog/proc/get_month_asset(date, source = "upstream")
+	var/list/source_dates = source == "q69" ? q69_dates : dates
+	var/archive = source == "q69" ? CHANGELOG_Q69_ARCHIVE_DIR : archive_dir
+	if(!istext(date) || !(date in source_dates))
+		return null
+	var/datum/asset/changelog_item/changelog_item = changelog_items["[archive][date]"]
+	if (!changelog_item)
+		changelog_item = new /datum/asset/changelog_item(date, archive, source == "q69" ? "q69-" : "")
+		changelog_items["[archive][date]"] = changelog_item
+	return changelog_item
+// QUADRANT69 EDIT ADDITION END
 
 /datum/changelog/ui_static_data(mob/user)
 	return list(
 		"dates" = dates,
+		// QUADRANT69 EDIT ADDITION START
+		"q69_dates" = q69_dates,
+		// QUADRANT69 EDIT ADDITION END
 		"last_seen" = last_seen_by_ckey[user?.ckey] || "",
 		"testmerges" = changelog_testmerge_entries(GLOB.revdata?.testmerge, !!user?.client?.holder),
 	)
@@ -145,3 +174,6 @@
 	return ""
 
 #undef CHANGELOG_ARCHIVE_DIR
+// QUADRANT69 EDIT ADDITION START
+#undef CHANGELOG_Q69_ARCHIVE_DIR
+// QUADRANT69 EDIT ADDITION END

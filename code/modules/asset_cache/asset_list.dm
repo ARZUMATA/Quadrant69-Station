@@ -402,10 +402,17 @@ GLOBAL_LIST_EMPTY(asset_datums)
 /datum/asset/changelog_item
 	_abstract = /datum/asset/changelog_item
 	var/item_filename
-
-/datum/asset/changelog_item/New(date, archive_dir = "html/changelogs/archive/")
+/* // QUADRANT69 EDIT REMOVAL START - (Заменяем функцию целиком)
+	/datum/asset/changelog_item/New(date, archive_dir = "html/changelogs/archive/")
 	item_filename = sanitize_filename("[date].yml")
 	SSassets.transport.register_asset(item_filename, file(archive_dir + item_filename))
+*/ // QUADRANT69 EDIT REMOVAL END
+
+// QUADRANT69 EDIT ADDITION START
+/datum/asset/changelog_item/New(date, archive_dir = "html/changelogs/archive/", name_prefix = "")
+	item_filename = sanitize_filename("[name_prefix][date].yml")
+	SSassets.transport.register_asset(item_filename, file(archive_dir + "[date].yml"))
+// QUADRANT69 EDIT ADDITION END
 
 /datum/asset/changelog_item/send(client)
 	if (!item_filename)
