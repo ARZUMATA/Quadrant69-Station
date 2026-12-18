@@ -1,0 +1,76 @@
+name: Seed BYOND Cache
+
+on:
+  workflow_dispatch:
+    inputs:
+      byond_url_override:
+        description: 'Base URL override (e.g. http://example.com) - leave blank to use repo var or default'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  seed_byond:
+    name: Seed Linux BYOND Cache
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            dependencies.sh
+
+      - name: Download, build, and stamp BYOND
+        id: byond
+        env:
+          INPUT_BASE_URL: ${{ inputs.byond_url_override }}
+          VAR_BASE_URL: ${{ vars.BYOND_URL_OVERRIDE }}
+        run: |
+          source dependencies.sh
+          BYOND_VERSION="${BYOND_MAJOR}.${BYOND_MINOR}"
+          echo "version=$BYOND_VERSION" >> "$GITHUB_OUTPUT"
+
+          if [ -n "$INPUT_BASE_URL" ]; then
+            BASE_URL="${INPUT_BASE_URL%/}"
+          elif [ -n "$VAR_BASE_URL" ]; then
+            BASE_URL="${VAR_BASE_URL%/}"
+          else
+            BASE_URL="https://www.byond.com/download/build/${BYOND_MAJOR}/"
+          fi
+
+          BYOND_URL="${BASE_URL}/${BYOND_VERSION}_byond_linux.zip"
+          echo "Seeding BYOND ${BYOND_VERSION} from: ${BYOND_URL}"
+
+          BYOND_ROOT="$HOME/BYOND"
+          rm -rf "$BYOND_ROOT"
+          mkdir -p "$BYOND_ROOT"
+
+          curl -fL --retry 4 --retry-delay 2 \
+            -H "User-Agent: Quandant69-Station/1.0 CI Script" \
+            -o /tmp/byond.zip "$BYOND_URL"
+          unzip -q /tmp/byond.zip -d "$BYOND_ROOT"
+          rm -f /tmp/byond.zip
+
+          if [ ! -f "$BYOND_ROOT/byond/Makefile" ]; then
+            echo "Error: Archive does not contain a Linux BYOND build (missing byond/Makefile)." >&2
+            exit 1
+          fi
+
+          (
+            cd "$BYOND_ROOT/byond"
+            make here
+          )
+
+          echo "$BYOND_VERSION" > "$BYOND_ROOT/version.txt"
+
+          test -f "$BYOND_ROOT/byond/bin/byondsetup"
+          grep -Fxq "$BYOND_VERSION" "$BYOND_ROOT/version.txt"
+
+      - name: Save BYOND cache
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/BYOND
+          key: ${{ runner.os }}-byond-${{ steps.byond.outputs.version }}
