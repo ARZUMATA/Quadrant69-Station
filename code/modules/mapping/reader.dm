@@ -8,6 +8,11 @@
  * This assumes that for the most part, map files are properly formed, either DMM or TGM standard formats. If you feed it bad data, expect to crash.
  */
 #define SPACE_KEY "space"
+// QUADRANT69 EDIT ADDITION START
+GLOBAL_REAL(dmmRegex, /regex) = new(@'"([a-zA-Z]+)" = \(((?:.|\n)*?)\)\n(?!\t)|\((\d+),(\d+),(\d+)\) = \{"([a-zA-Z\n]*)"\}', "g")
+GLOBAL_REAL(trimQuotesRegex, /regex) = new(@'^[\s\n]+"?|"?[\s\n]+$|^"|"$', "g")
+GLOBAL_REAL(trimRegex, /regex) = new(@'^[\s\n]+|[\s\n]+$', "g")
+// QUADRANT69 EDIT ADDITION END
 
 /datum/grid_set
 	var/xcrd
@@ -40,9 +45,11 @@
 
 	// raw strings used to represent regexes more accurately
 	// '' used to avoid confusing syntax highlighting
-	var/static/regex/dmmRegex = new(@'"([a-zA-Z]+)" = \(((?:.|\n)*?)\)\n(?!\t)|\((\d+),(\d+),(\d+)\) = \{"([a-zA-Z\n]*)"\}', "g")
-	var/static/regex/trimQuotesRegex = new(@'^[\s\n]+"?|"?[\s\n]+$|^"|"$', "g")
-	var/static/regex/trimRegex = new(@'^[\s\n]+|[\s\n]+$', "g")
+	/* // QUADRANT69 EDIT REMOVAL START - (вынесены регулярки загрузчика карт в GLOBAL_REAL)
+	// var/static/regex/dmmRegex = new(@'"([a-zA-Z]+)" = \(((?:.|\n)*?)\)\n(?!\t)|\((\d+),(\d+),(\d+)\) = \{"([a-zA-Z\n]*)"\}', "g")
+	// var/static/regex/trimQuotesRegex = new(@'^[\s\n]+"?|"?[\s\n]+$|^"|"$', "g")
+	// var/static/regex/trimRegex = new(@'^[\s\n]+|[\s\n]+$', "g")
+	*/ // QUADRANT69 EDIT REMOVAL END
 
 	#ifdef TESTING
 	var/turfsSkipped = 0
@@ -580,7 +587,9 @@
 	// fallback: string
 	return text
 
+	/* // QUADRANT69 EDIT REMOVAL START - (устаревшая защита в vv_edit_var)
 /datum/parsed_map/vv_edit_var(var_name, var_value)
 	if(var_name == NAMEOF(src, dmmRegex) || var_name == NAMEOF(src, trimQuotesRegex) || var_name == NAMEOF(src, trimRegex))
 		return FALSE
 	return ..()
+	*/ // QUADRANT69 EDIT REMOVAL END
