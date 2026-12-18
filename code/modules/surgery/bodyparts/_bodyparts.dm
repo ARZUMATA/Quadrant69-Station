@@ -551,7 +551,7 @@
 	if(only_robotic && !is_robotic_limb()) //This makes organic limbs not heal when the proc is in Robotic mode.
 		return
 
-	if(only_organic && !is_organic_limb(FALSE)) //This makes robolimbs and hybridlimbs not healable by chems.
+	if(only_organic && !is_organic_limb(FALSE) && !GetComponent(/datum/component/protean_limb)) //This makes robolimbs and hybridlimbs not healable by chems. // BLUEMOON EDIT: конечности Protean лечат химией вместе с органикой
 		return
 
 	var/brute_was = brute_dam
@@ -1182,6 +1182,7 @@
 	if(!bodypart_overlays)
 		bodypart_overlays = list()
 	bodypart_overlays |= overlay
+	overlay.added_to_limb(src)
 
 /// Removes a /datum/bodypart_overlay from this limb.
 /obj/item/bodypart/proc/remove_bodypart_overlay(datum/bodypart_overlay/overlay)
@@ -1190,6 +1191,7 @@
 	bodypart_overlays -= overlay
 	if(!length(bodypart_overlays))
 		bodypart_overlays = null
+	overlay.removed_from_limb(src)
 
 /// Returns a combined list of all images produced by every bodypart_overlay attached to this limb.
 /// Intended to be called from get_limb_icon() after body_markings are processed.
