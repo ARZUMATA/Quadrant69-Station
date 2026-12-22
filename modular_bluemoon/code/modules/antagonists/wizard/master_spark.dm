@@ -30,7 +30,7 @@ GLOBAL_DATUM(master_spark_flare, /icon)
 /datum/spellbook_entry/item/master_spark/Buy(mob/living/carbon/human/user,obj/item/spellbook/book)
 	. =..()
 	if(.)
-		priority_announce("Магические девочки реальны.", title = "Космическая Федерация Магов", sound = 'sound/machines/bad_apple.ogg', has_important_message = TRUE)
+		priority_announce("Магические девочки реальны.", title = "Космическая Федерация Магов", has_important_message = TRUE) // QUADRANT69 EDIT CHANGE - ORIGINAL: priority_announce("Магические девочки реальны.", title = "Космическая Федерация Магов", sound = 'sound/machines/bad_apple.ogg', has_important_message = TRUE)
 	return .
 
 
