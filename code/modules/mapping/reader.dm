@@ -208,9 +208,13 @@ GLOBAL_REAL(trimRegex, /regex) = new(@'^[\s\n]+|[\s\n]+$', "g")
 
 /// Load the parsed map into the world. See [/proc/load_map] for arguments.
 /datum/parsed_map/proc/load(x_offset, y_offset, z_offset, cropMap, no_changeturf, x_lower, x_upper, y_lower, y_upper, placeOnTop, orientation, annihilate_tiles, datum/map_orientation_pattern/forced_pattern)
-	//How I wish for RAII
 	Master.StartLoadingMap()
-	. = _load_impl(x_offset, y_offset, z_offset, cropMap, no_changeturf, x_lower, x_upper, y_lower, y_upper, placeOnTop, orientation, annihilate_tiles, forced_pattern)
+	try
+		. = _load_impl(x_offset, y_offset, z_offset, cropMap, no_changeturf, x_lower, x_upper, y_lower, y_upper, placeOnTop, orientation, annihilate_tiles, forced_pattern)
+	catch(var/exception/load_error)
+		SSatoms.map_loader_abort()
+		Master.StopLoadingMap()
+		throw load_error
 	Master.StopLoadingMap()
 
 // Do not call except via load() above.
