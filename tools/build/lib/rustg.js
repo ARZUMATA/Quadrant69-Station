@@ -39,6 +39,22 @@ export const getRustGDllPin = () => {
   };
 };
 
+/** The checksums of older rust_g.dll builds still accepted next to an existing install. */
+export const getRustGLegacyDllSha256List = () => {
+  try {
+    const raw = readDependency('RUST_G_LEGACY_DLL_SHA256_LIST');
+    // Placeholder entries (HASH_EXAMPLE, YET_ANOTHER_HASH_EXAMPLE) document the format;
+    // only real 64-hex-char hashes are accepted as legacy pins.
+    return raw.split(/\s+/).filter((hash) => /^[0-9a-f]{64}$/i.test(hash)).map((hash) => hash.toLowerCase());
+  } catch (error) {
+    // The legacy list is optional: without it only the current release is accepted.
+    if (error.message.includes('does not export')) {
+      return [];
+    }
+    throw error;
+  }
+};
+
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 
 /** True when a non-empty DLL already occupies the install path. */
@@ -134,12 +150,23 @@ export const needsRustGDll = () => {
   // stale or custom build after a rust-g bump; hash comparison is cheap.
   try {
     const pin = getRustGDllPin();
-    if (sha256(fs.readFileSync(RUST_G_DLL)) !== pin.sha256) {
-      Juke.logger.warn(
-        `${RUST_G_DLL} does not match the pinned rust-g ${pin.version}; keeping the existing file. `
-        + `Delete it to download the verified release, or set CBT_SKIP_RUST_G_DOWNLOAD=1 to silence this.`
-      );
+    const actualSha256 = sha256(fs.readFileSync(RUST_G_DLL));
+    if (actualSha256 === pin.sha256) {
+      return false;
     }
+    const legacySha256List = getRustGLegacyDllSha256List();
+    if (legacySha256List.includes(actualSha256)) {
+      Juke.logger.warn(
+        `${RUST_G_DLL} is an older rust-g build; keeping it. `
+        + `Download the current one at https://github.com/tgstation/rust-g/releases/expanded_assets/${pin.version} `
+        + `and replace the file, or set CBT_SKIP_RUST_G_DOWNLOAD=1 to silence this.`
+      );
+      return false;
+    }
+    Juke.logger.warn(
+      `${RUST_G_DLL} does not match the pinned rust-g ${pin.version}; keeping the existing file. `
+      + `Delete it to download the verified release, or set CBT_SKIP_RUST_G_DOWNLOAD=1 to silence this.`
+    );
   } catch {
     // A broken pin is reported when a download is actually needed.
   }

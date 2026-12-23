@@ -16,6 +16,11 @@ export RUST_G_URL="https://github.com/tgstation/rust-g/archive/refs/tags/${RUST_
 export RUST_G_TARBALL="rust-g-${RUST_G_VERSION}.tar.gz"
 # SHA-256 of the official rust_g.dll release asset, used by the Windows build.
 export RUST_G_DLL_SHA256=a28404dae18f77ab91ec3408c9584871d576bd62c72a982412cb0acc3763c0bb
+# Space-separated list of older rust_g.dll builds still accepted when already installed or tracked.
+# When bumping rust-g, move the previous RUST_G_DLL_SHA256 value here instead of dropping it;
+# keep this list identical to RUST_G_LEGACY_DLL_SHA256_LIST in .github/workflows/rust_g_integrity.yml.
+# The build warns about a legacy dll but does not replace it.
+export RUST_G_LEGACY_DLL_SHA256_LIST="3f217ee8e1d2d70d92eb1fe62dfe34bde69165d7f35368d6b670c54993fdbe65 HASH_EXAMPLE YET_ANOTHER_HASH_EXAMPLE"
 
 #node version
 export NODE_VERSION_LTS=24.23.0
