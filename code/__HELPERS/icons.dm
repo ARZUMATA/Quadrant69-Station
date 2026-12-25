@@ -1600,7 +1600,10 @@ GLOBAL_LIST_EMPTY(icon_dmi_path_cache)
 		return FALSE
 
 	if(!GLOB.dummySave)
-		GLOB.dummy_save_path = "tmp/dummySave_[rand(1, 99999999)].sav"
+		// QUADRANT69 EDIT ADDITION START
+		rand_seed(world.realtime + world.port)
+		// QUADRANT69 EDIT ADDITION END
+		GLOB.dummy_save_path = "tmp/dummySave_[world.port]_[rand(1, 99999999)].sav" // QUADRANT69 EDIT CHANGE - ORIGINAL: GLOB.dummy_save_path = "tmp/dummySave_[rand(1, 99999999)].sav"
 		GLOB.dummySave = new /savefile(GLOB.dummy_save_path)
 
 	var/iconData
@@ -1612,7 +1615,7 @@ GLOBAL_LIST_EMPTY(icon_dmi_path_cache)
 		// Mid-round failure on a path we picked at random. Pick another and retry
 		// once — if that also fails the savefile subsystem is genuinely broken and
 		// we surface a runtime so it's noticed.
-		var/fallback_path = "tmp/dummySave_[rand(1, 99999999)].sav"
+		var/fallback_path = "tmp/dummySave_[world.port]_[rand(1, 99999999)].sav" // QUADRANT69 EDIT CHANGE - ORIGINAL: var/fallback_path = "tmp/dummySave_[rand(1, 99999999)].sav"
 		stack_trace("icon2base64(): dummy savefile cache failed ([e]). Switching to [fallback_path].")
 		try
 			GLOB.dummySave = new /savefile(fallback_path)

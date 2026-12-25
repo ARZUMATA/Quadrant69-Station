@@ -41,7 +41,7 @@ GLOBAL_VAR_INIT(total_runtimes_skipped, 0)
 	if(!error_last_seen) // A runtime is occurring too early in start-up initialization
 		return ..()
 
-	var/erroruid = "[E.file][E.line]"
+	var/erroruid = "[E.file][E.line]" || "engine:[copytext(E.name, 1, 64)]" // QUADRANT69 EDIT CHANGE - ORIGINAL: var/erroruid = "[E.file][E.line]"
 	var/last_seen = error_last_seen[erroruid]
 	var/cooldown = error_cooldown[erroruid] || 0
 
