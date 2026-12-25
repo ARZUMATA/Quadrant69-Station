@@ -195,9 +195,20 @@ GLOBAL_REAL(Master, /datum/controller/master) = new
 			sortTim(subsytem_types, GLOBAL_PROC_REF(cmp_subsystem_init))
 			//Find any abandoned subsystem from the previous master (if there was any)
 			var/list/existing_subsystems = list()
+			// QUADRANT69 EDIT ADDITION START - Пропускаем битые/недоступные глобалы из global.vars (баг 516.1694).
+			for(var/global_var in global.vars)
+				try
+					var/val = global.vars[global_var]
+					if(istype(val, /datum/controller/subsystem))
+						existing_subsystems += val
+				catch()
+					continue
+			// QUADRANT69 EDIT ADDITION END
+			/* // QUADRANT69 EDIT REMOVAL START - Пропускаем битые/недоступные глобалы из global.vars (баг 516.1694).
 			for(var/global_var in global.vars)
 				if (istype(global.vars[global_var], /datum/controller/subsystem))
 					existing_subsystems += global.vars[global_var]
+			*/ // QUADRANT69 EDIT REMOVAL END
 			//Either init a new SS or if an existing one was found use that
 			for(var/I in subsytem_types)
 				var/datum/controller/subsystem/existing_subsystem = locate(I) in existing_subsystems
