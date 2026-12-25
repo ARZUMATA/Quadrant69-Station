@@ -23,7 +23,9 @@ Some basic configuration options in `docker-compose.yml` before starting:
   If you already use a custom
   password of at least 15 characters, supply that password. If your custom
   password is shorter, change it through TGS first, then put the new value in `.env`.
-- Change TGS_BYOND to set the initial BYOND version.
+- Change TGS_BYOND to set the initial BYOND version. The compose default is built
+  from `BYOND_MAJOR`/`BYOND_MINOR` (516.1693, matching dependencies.sh); override
+  them in `.env`, or export them before starting: `set -a; . ../../dependencies.sh; set +a`.
 - Ports are mapped in the form `<external>:<internal>` NEVER change the internal port. If you want to prevent a service from being exposed, delete/comment out the entire line.
 	- The first (3306) is bound to localhost for MariaDB administration.
 	- The second (1337) is the exposed DreamDaemon port

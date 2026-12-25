@@ -40,7 +40,9 @@ services:
   setup:
     environment:
       TGS_ADMIN_PASSWORD: ${TGS_ADMIN_PASSWORD:?Set TGS_ADMIN_PASSWORD in .env}
-      TGS_BYOND: 515.1634
+      # Defaults match dependencies.sh (BYOND_MAJOR.BYOND_MINOR); override in .env,
+      # or export before docker-compose up: set -a; . ../../dependencies.sh; set +a
+      TGS_BYOND: ${BYOND_MAJOR:-516}.${BYOND_MINOR:-1693}
       TGS_REPO: https://github.com/tgstation/tgstation
     build:
       context: ./SetupProgram

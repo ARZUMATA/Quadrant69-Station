@@ -58,7 +58,10 @@ class PrecompileCredentialsTests(unittest.TestCase):
             for directory in (repository / "config/entries", repository / "SQL", work,
                               root / "instance/GameStaticFiles", commands):
                 directory.mkdir(parents=True, exist_ok=True)
-            (repository / "dependencies.sh").write_text("RUST_G_VERSION=test\n")
+            (repository / "dependencies.sh").write_text(
+                "export RUST_G_VERSION=test\n"
+                "export RUST_G_COMMIT=test\n"
+                "export RUST_G_TOOLCHAIN_VERSION=1.93.1\n")
             (repository / "config/entries/dbconfig.txt").write_text("old config\n")
             (repository / "SQL/schema.sql").write_text("-- fixture\n")
             bootstrap = repository / "tools/bootstrap/node"
@@ -71,8 +74,9 @@ class PrecompileCredentialsTests(unittest.TestCase):
 
             # No real package installation, repository fetching, builds or SQL.
             stubs = {
-                "git": "exit 0\n",
+                "git": 'if [ "$1" = "rev-parse" ]; then printf "%s\\n" test; fi\nexit 0\n',
                 "cargo": "exit 0\n",
+                "rustup": "exit 0\n",
                 "sudo": "exit 0\n",
                 "mysqlshow": '[ "$MYSQL_PWD" = "$EXPECTED_PASSWORD" ] || exit 88\n'
                              'printf "mysqlshow %s\\n" "$*" >> "$CALL_LOG"\n',
