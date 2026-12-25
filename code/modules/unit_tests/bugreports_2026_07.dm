@@ -84,7 +84,7 @@
 	qdel(prefs)
 
 /datum/unit_test/antag_preferences_match_bluemoon_roles/Run()
-	var/datum/preferences/prefs = allocate(/datum/preferences)
+	var/datum/preferences/prefs = allocate(/datum/preferences, null) // QUADRANT69 EDIT CHANGE - ORIGINAL: var/datum/preferences/prefs = allocate(/datum/preferences)
 	prefs.toggles &= ~NO_ANTAG
 	prefs.be_special = list(ROLE_INTERNAL_AFFAIRS = ANTAG_PRIORITY_HIGH, ROLE_FAMILIES = ANTAG_PRIORITY_LOW)
 	var/list/data = prefs.build_antag_preferences_data(null)
