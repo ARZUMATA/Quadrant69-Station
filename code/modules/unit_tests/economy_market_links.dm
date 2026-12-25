@@ -186,6 +186,15 @@
 		/datum/export/manifest_error_denied,
 		/datum/export/pirate,
 		/datum/export/large/crate,
+		// QUADRANT69 EDIT ADDITION START
+		/datum/export/reactor_leak_barrel,
+		/datum/export/reactor_leak_core,
+		/datum/export/reactor_leak_cell,
+		/datum/export/reactor_leak_rod,
+		/datum/export/reactor_leak_fragment,
+		/datum/export/reactor_leak_sample,
+		/datum/export/radiation_response_supplies,
+		// QUADRANT69 EDIT ADDITION END
 	))
 	var/list/unmapped = list()
 	for(var/datum/export/export as anything in GLOB.exports_list)
