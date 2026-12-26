@@ -195,7 +195,13 @@
 		/obj/machinery/door/poddoor/incinerator_atmos_main,
 		/obj/machinery/door/poddoor/incinerator_atmos_aux,
 	))
-	var/list/vent_areas = typecacheof(list(/area/security/execution, /area/maintenance/disposal/incinerator))
+	var/list/vent_areas = typecacheof(list(
+		/area/security/execution,
+		/area/maintenance/disposal/incinerator,
+		// QUADRANT69 EDIT ADDITION START
+		/area/ruin/icemoon/unpowered/glacier/nuclear,
+		// QUADRANT69 EDIT ADDITION END
+	))
 	var/list/bare = list()
 	for(var/obj/machinery/door/poddoor/door as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/door/poddoor))
 		var/area/door_area = get_area(door)
