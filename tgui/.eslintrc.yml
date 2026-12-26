@@ -769,11 +769,20 @@ rules:
   simple-import-sort/imports: error
   simple-import-sort/exports: error
 
-## AiOverhaul пришёл из апстрима как есть: расхождение по импортам и
-## сложность дашборда не чиним, чтобы не плодить конфликты при мерджах.
+## AiOverhaul и VorePanel пришли из апстрима как есть: мёртвые импорты,
+## сортировка, пропсы и скобки не чиним, чтобы не плодить конфликты при мерджах.
 overrides:
-  - files: packages/tgui/interfaces/AiOverhaul/**/*.tsx
+  - files: packages/tgui/interfaces/AiOverhaul/**/*.{ts,tsx}
     rules:
       complexity: off
       simple-import-sort/imports: off
       simple-import-sort/exports: off
+      unused-imports/no-unused-imports: off
+      react/no-unused-prop-types: off
+      curly: off
+  - files: packages/tgui/interfaces/VorePanel/**/*.tsx
+    rules:
+      simple-import-sort/imports: off
+      simple-import-sort/exports: off
+      unused-imports/no-unused-imports: off
+      react/jsx-equals-spacing: off

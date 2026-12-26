@@ -53,8 +53,15 @@
 			intoTheSunset()
 
 		else
+			// QUADRANT69 EDIT ADDITION START
+			var/obj/docking_port/stationary/port = options[selection]
+			if(!QDELETED(port) && canDock(port) == SHUTTLE_CAN_DOCK)
+				request(port)
+			// QUADRANT69 EDIT ADDITION END
+			/* // QUADRANT69 EDIT REMOVAL START - Пропускаем битые/недоступные глобалы из global.vars (баг 516.1694).
 			if(!QDELETED(options[selection]) && canDock(options[selection]) == SHUTTLE_CAN_DOCK)
 				request(options[selection])
+			*/ // QUADRANT69 EDIT REMOVAL END
 
 /obj/docking_port/mobile/emergency/admin_fly_shuttle(mob/user)
 	return  // use the existing verbs for this

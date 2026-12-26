@@ -11,8 +11,4 @@ unused modular_bluemoon/icons/obj/urbanism/bigbox.dmi  # в будущем бу�
 
 duplicate modular_sand/icons/hud/screen_*/*.dmi  # ui_style_modular() собирает путь из каталога стиля, одинаковые листы у стилей нормальны
 
-unused html/vore_previews/vore_preview_flesh.png  # превью меню воре, будет использовано в новой панели
-unused html/vore_previews/vore_preview_dark.png   # то же
-unused html/vore_previews/vore_preview_blue.png   # то же
-unused icons/mob/vore_fullscreens/additive/bubbles.dmi  # аддитивный оверлей нутра, планируется выбор в меню через GLOB.belly_vfx
-unused modular_bluemoon/icons/mob/hud/decorative_tail.dmi  # HUD-иконка декоративного хвоста
+unused modular_bluemoon/icons/obj/stone_arch.dmi  # декоративная арка из комнаты отеля Хильберта (#4761), раскладка на картах планируется

@@ -126,7 +126,10 @@ jobs:
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: |
           python3 -m pip install pip-audit
-          python3 -m pip_audit -r tools/requirements.txt -r tools/changelog/requirements.txt
+          # Pillow 13.1.0 с патчем CVE-2026-137940 (ImageMath на mode-I TIFF) ещё не в PyPI, релиз 2027-01-02;
+          # наши инструменты ImageMath не используют, поэтому уязвимая поверхность не задействуется.
+          # После выхода 13.1.0 поднять пин в tools/requirements.txt и убрать этот флаг.
+          python3 -m pip_audit --ignore-vuln CVE-2026-137940 -r tools/requirements.txt -r tools/changelog/requirements.txt
       - name: Lint maps
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: tools/bootstrap/python -m tools.maplint.source --github --baseline tools/maplint/baseline.json

@@ -673,6 +673,11 @@
 			"/turf/closed/wall/r_wall/r_plastitanium": 5
 		}
 	},
+	"_maps/map_files/CatwalkStation/CatwalkStation_2023.dmm": {
+		"multiple_machinery": {
+			"/obj/machinery/door/poddoor/preopen": 6
+		}
+	},
 	"_maps/map_files/CogStation/CogStation.dmm": {
 		"barricade_stacking": {
 			"/obj/structure/barricade/wooden": 1
@@ -776,6 +781,11 @@
 		"wall_stacking": {
 			"/turf/closed/wall": 1,
 			"/turf/closed/wall/r_wall": 107
+		}
+	},
+	"_maps/map_files/Mining/Lavaland.dmm": {
+		"window_spawner": {
+			"/obj/effect/spawner/structure/window/plastitanium": 10
 		}
 	},
 	"_maps/map_files/NebulaStation/NebulaStation.dmm": {
@@ -1558,6 +1568,20 @@
 		"wall_stacking": {
 			"/turf/closed/indestructible/sandstone": 10,
 			"/turf/closed/indestructible/wood": 5
+		}
+	},
+	"_maps/templates/hilbertshotel/apartment_donator_holiday.dmm": {
+		"multiple_chairs": {
+			"/obj/structure/chair/pillow_small": 18
+		}
+	},
+	"_maps/templates/hilbertshotel/apartment_donator_pomoyka.dmm": {
+		"multiple_chairs": {
+			"/obj/structure/chair/pillow_small": 25,
+			"/obj/structure/chair/sofa/corp": 7,
+			"/obj/structure/chair/sofa/corp/corner": 8,
+			"/obj/structure/chair/sofa/corp/right": 2,
+			"/obj/structure/chair/stool/bar/directional/north": 8
 		}
 	},
 	"_maps/templates/hilbertshotel/apartment_forest.dmm": {

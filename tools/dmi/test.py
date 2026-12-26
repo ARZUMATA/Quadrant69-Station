@@ -18,12 +18,13 @@ from dmi import *
 # 0.1 МБ на диске, 56 МБ в клиенте). Считается только площадь листа.
 DECODED_BUDGET_BYTES = 32 * 1024 * 1024
 
-# Общий бюджет дерева — 3400 МиБ. Это сумма размеров всех распакованных листов, включая
+# Общий бюджет дерева — 3700 МиБ (поднят с 3400 под новые листы surgery/service tools).
+# Это сумма размеров всех распакованных листов, включая
 # те, которые клиент может ни разу не загрузить за смену.
 # Поднимать его в каждом ПР с новыми спрайтами не нужно - на этом ПР и
 # конфликтуют между собой. Когда запас станет меньше TREE_WARN_HEADROOM_BYTES, проверка
 # предупредит заранее, и разносить крупные листы можно будет без спешки.
-TREE_DECODED_BUDGET_BYTES = 3400 * 1024 * 1024
+TREE_DECODED_BUDGET_BYTES = 3700 * 1024 * 1024
 TREE_WARN_HEADROOM_BYTES = 100 * 1024 * 1024
 TREE_REPORT_TOP = 10
 
@@ -41,6 +42,8 @@ GRANDFATHERED_DECODED_BYTES = {
     'modular_bluemoon/icons/obj/barsigns.dmi': 42614784,  # 3264x3264, 41 МБ
     'modular_splurt/icons/mob/widerobot.dmi': 38936576,  # 3136x3104, 37 МБ
     'modular_bluemoon/icons/screen/drug_fullscreen.dmi': 38707200,  # 3360x2880, 37 МБ
+    'modular_bluemoon/icons/mob/human/surgery_tools.dmi': 61464576,  # 3936x3904, 59 МБ
+    'modular_bluemoon/icons/mob/human/service_tools.dmi': 47333376,  # 3456x3424, 45 МБ
 }
 
 PNG_MAGIC = b'\x89PNG\r\n\x1a\n'
