@@ -625,6 +625,23 @@
 			"/turf/closed/wall/r_wall": 5
 		}
 	},
+	"_maps/map_files/BoxStations/NTBoxStation.dmm": {
+		"barricade_stacking": {
+			"/obj/structure/barricade/wooden": 10
+		},
+		"multiple_lattice": {
+			"/obj/structure/lattice": 6
+		},
+		"smartfridges_in_walls": {
+			"/obj/machinery/smartfridge": 1,
+			"/obj/machinery/smartfridge/chemistry/preloaded": 2,
+			"/obj/machinery/smartfridge/drinks": 1,
+			"/obj/machinery/smartfridge/food": 1
+		},
+		"wall_stacking": {
+			"/turf/closed/wall/mineral/titanium/nodiagonal": 6
+		}
+	},
 	"_maps/map_files/BoxStations/SyndicateBoxStation.dmm": {
 		"barricade_stacking": {
 			"/obj/structure/barricade/wooden": 10
