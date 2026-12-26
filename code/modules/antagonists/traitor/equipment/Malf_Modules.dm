@@ -959,9 +959,14 @@ GLOBAL_LIST_INIT(blacklisted_malf_machines, typecacheof(list(
 			apc.overload_lighting()
 		else
 			apc.overload++
+	// QUADRANT69 EDIT ADDITION START
+	adjust_uses(-1)
+	// QUADRANT69 EDIT ADDITION END
 	to_chat(owner, "<span class='notice'>Overcurrent applied to the powernet.</span>")
 	owner.playsound_local(owner, "sparks", 50, 0)
-	adjust_uses(-1)
+	/* // QUADRANT69 EDIT REMOVAL START
+  	adjust_uses(-1)
+  	*/ // QUADRANT69 EDIT REMOVAL
 
 //Disable Emergency Lights
 /datum/AI_Module/small/emergency_lights
@@ -1026,9 +1031,14 @@ GLOBAL_LIST_INIT(blacklisted_malf_machines, typecacheof(list(
 			C.view_range = initial(C.view_range)
 			fixed_cameras++
 			uses-- //Not adjust_uses() so it doesn't automatically delete or show a message
+	// QUADRANT69 EDIT ADDITION START
+	adjust_uses(0, TRUE) //Checks the uses remaining
+	// QUADRANT69 EDIT ADDITION END
 	to_chat(owner, "<span class='notice'>Diagnostic complete! Cameras reactivated: <b>[fixed_cameras]</b>. Reactivations remaining: <b>[uses]</b>.</span>")
 	owner.playsound_local(owner, 'sound/items/wirecutter.ogg', 50, 0)
+	/* // QUADRANT69 EDIT REMOVAL START
 	adjust_uses(0, TRUE) //Checks the uses remaining
+  	*/ // QUADRANT69 EDIT REMOVAL
 
 //Upgrade Camera Network: EMP-proofs all cameras, in addition to giving them X-ray vision.
 /datum/AI_Module/large/upgrade_cameras
