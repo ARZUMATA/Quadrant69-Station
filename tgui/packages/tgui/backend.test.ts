@@ -6,7 +6,7 @@ jest.mock('./renderer', () => ({}));
 
 describe('backend shared state snapshots', () => {
   test('preserves local values when replacing server state, including matching keys', () => {
-    let state = backendReducer(undefined, {
+    let state: any = backendReducer(undefined, {
       type: 'backend/setLocalState',
       payload: { key: 'brigTab', nextState: 1 },
     });
@@ -25,7 +25,7 @@ describe('backend shared state snapshots', () => {
   });
 
   test('clears local state when suspending a reused window', () => {
-    const state = backendReducer(undefined, {
+    const state: any = backendReducer(undefined, {
       type: 'backend/setLocalState',
       payload: { key: 'brigTab', nextState: 1 },
     });
@@ -36,7 +36,7 @@ describe('backend shared state snapshots', () => {
   });
 
   test('removes evicted keys while applying the new snapshot', () => {
-    const initial = backendReducer(undefined, {
+    const initial: any = backendReducer(undefined, {
       type: 'backend/update',
       payload: { shared: { old: '1', category: '"old"' } },
     });
@@ -49,7 +49,7 @@ describe('backend shared state snapshots', () => {
   });
 
   test('preserves shared state in an update without a snapshot', () => {
-    const initial = backendReducer(undefined, {
+    const initial: any = backendReducer(undefined, {
       type: 'backend/update',
       payload: { shared: { category: '2' } },
     });
@@ -61,7 +61,7 @@ describe('backend shared state snapshots', () => {
   });
 
   test('keeps the empty-string reset and accepts an empty snapshot', () => {
-    const reset = backendReducer(undefined, {
+    const reset: any = backendReducer(undefined, {
       type: 'backend/update',
       payload: { shared: { category: '' } },
     });

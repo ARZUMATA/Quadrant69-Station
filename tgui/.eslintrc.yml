@@ -768,3 +768,12 @@ rules:
   ## https://github.com/lydell/eslint-plugin-simple-import-sort/
   simple-import-sort/imports: error
   simple-import-sort/exports: error
+
+## AiOverhaul пришёл из апстрима как есть: расхождение по импортам и
+## сложность дашборда не чиним, чтобы не плодить конфликты при мерджах.
+overrides:
+  - files: packages/tgui/interfaces/AiOverhaul/**/*.tsx
+    rules:
+      complexity: off
+      simple-import-sort/imports: off
+      simple-import-sort/exports: off
